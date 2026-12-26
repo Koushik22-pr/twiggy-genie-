@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">Twiggy<span>Genie</span></a>
+    <button id="location" class="location" hidden><small>Delivering to</small><b id="locationText"></b></button>
+    <nav id="tabs" hidden>
+      <button data-tab="home">Restaurants</button>
+      <button data-tab="genie">Ask Genie</button>
+      <button data-tab="cart" class="small-only">Cart <span id="cartCount"></span></button>
+    </nav>
+    <details id="nav" hidden>
+      <summary aria-label="Account menu">Account</summary>
+      <div class="menu">
+        <button id="profileBtn">Profile and location</button>
+        <button id="mcpBtn">Connect AI assistant</button>
+        <button id="resetBtn">New chat</button>
+        <label><input type="checkbox" id="speak"> Speak replies</label>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </details>
+  </header>
+
+  <section id="authView" class="card narrow" hidden>
+    <h2 id="authTitle">Log in</h2>
+    <p class="muted">Great food from your city, ordered your way.</p>
+    <form id="authForm">
+      <label class="signup-only">Name <input name="name" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" minlength="8" required autocomplete="current-password"></label>
+      <div class="signup-only profile-fields"></div>
+      <button class="primary wide">Continue</button>
+      <p class="error" id="authError"></p>
+    </form>
+    <button class="link" id="authSwitch">New here? Create an account</button>
+  </section>
+
+  <main id="appView" hidden>
+    <div id="views">
+      <section id="homeView">
+        <div class="hero">
+          <p id="headline"></p>
+          <h1>What would you like to eat?</h1>
+          <form id="heroForm"><input id="heroInput" maxlength="500" placeholder="Try: spicy dinner under ₹300"><button class="primary">Ask Genie</button></form>
+        </div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search restaurants or dishes">
+          <select id="sort" aria-label="Sort by"><option value="rating">Top rated</option><option value="eta">Fastest delivery</option><option value="price">Lowest price</option></select>
+        </div>
+        <div id="cuisines" class="chips"></div>
+        <div id="grid" class="grid"></div>
+      </section>
+
+      <section id="menuView" hidden>
+        <button class="link" id="back">← All restaurants</button>
+        <div id="menuHead"></div>
+        <div id="dishes"></div>
+      </section>
+
+      <section id="genieView" class="card chat" hidden>
+        <div id="messages" aria-live="polite"></div>
+        <div id="chips" class="chips"></div>
+        <form id="chatForm">
+          <button type="button" id="mic" title="Speak your order" aria-label="Speak your order">🎤</button>
+          <input id="input" maxlength="500" placeholder="Tell Genie what you want…" autocomplete="off">
+          <button id="send" class="primary">Send</button>
+        </form>
+      </section>
+    </div>
+
+    <aside id="side">
+      <div class="card"><h3>Your cart</h3><div id="cart"></div></div>
+      <div class="card"><h3>Orders</h3><div id="orders" class="muted">No orders yet</div></div>
+    </aside>
+  </main>
+
+  <dialog id="profileDialog">
+    <form id="profileForm" method="dialog">
+      <h3>Profile and location</h3>
+      <div class="profile-fields"></div>
+      <p class="error" id="profileError"></p>
+      <button class="primary" value="save">Save</button> <button value="close" formnovalidate>Close</button>
+    </form>
+  </dialog>
+  <dialog id="mcpDialog">
+    <h3>Connect Claude Desktop, Cursor or MCP Inspector</h3>
+    <p class="muted">This token lets an assistant order as you. Keep it private.</p>
+    <pre id="mcpText"></pre>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="ask">
+    <h3 id="askTitle"></h3><div id="askBody"></div>
+    <form method="dialog" class="row end"><button value="no">Not now</button><button class="primary" value="yes" id="askYes">Yes</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+
+  <template id="profileTemplate">
+    <label>City <select name="city" required><option value="">Choose your city</option></select></label>
+    <button type="button" class="locate">Use my current location</button>
+    <p class="muted locate-note"></p>
+    <label>Delivery address <input name="address" required placeholder="Flat, street, area" autocomplete="street-address"></label>
+    <p class="muted">Delivery times are estimated from the city centre unless you use your current location.</p>
+    <input type="hidden" name="lat"><input type="hidden" name="lng">
+    <label>Diet <select name="diet">
+      <option value="nonveg">Non-veg</option><option value="veg">Veg</option>
+      <option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+    <fieldset><legend>Allergies</legend>
+      <label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
+      <label><input type="checkbox" name="allergens" value="tree_nut"> Tree nut</label>
+      <label><input type="checkbox" name="allergens" value="dairy"> Dairy</label>
+      <label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
+      <label><input type="checkbox" name="allergens" value="soy"> Soy</label>
+      <label><input type="checkbox" name="allergens" value="egg"> Egg</label>
+      <label><input type="checkbox" name="allergens" value="shellfish"> Shellfish</label>
+    </fieldset>
+    <label>Default budget (₹) <input name="budget" type="number" min="1" placeholder="optional"></label>
+  </template>
+  <script src="/static/app.js"></script>
+</body>
+</html>
