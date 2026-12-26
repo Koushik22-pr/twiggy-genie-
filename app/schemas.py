@@ -72,6 +72,9 @@ class PreviewOut(BaseModel):
     restaurant_name: str
     items: list[LineItem]
     total: int
+    budget: int | None = Field(description="Budget applied to this order")
+    profile_budget: int | None = Field(description="The user's default budget")
+    over_budget: bool = Field(description="Total is above the order budget or the profile budget")
     eta_minutes: int
     address: str
     needs_second_confirmation: bool

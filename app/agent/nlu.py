@@ -136,6 +136,8 @@ def parse(message: str) -> Parsed:
         p.diet = "veg"
     elif re.search(r"\beggetarian\b", t):
         p.diet = "eggetarian"
+    if re.search(r"\bvegan\b", t):  # no dairy either; egg is already excluded by the veg diet
+        p.allergens = sorted(set(p.allergens) | {"dairy"})
     p.veg_only = bool(re.search(r"(?<!non[\s-])\bveg\b", t))
 
     if re.search(r"\b(less spicy|not (too |very )?spicy|mild|kam (teekha|tikha|spicy|mirch))\b", t):

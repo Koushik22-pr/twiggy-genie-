@@ -51,7 +51,7 @@ def normalize_diet(value: str | None) -> str | None:
     if value is None or value == "":
         return None
     word = value.strip().lower().replace("-", "").replace("_", "").replace(" ", "")
-    word = {"vegetarian": "veg", "nonvegetarian": "nonveg", "vegan": "veg"}.get(word, word)
+    word = {"vegetarian": "veg", "nonvegetarian": "nonveg"}.get(word, word)
     if word not in DIETS:
         raise GuardrailError("UNKNOWN_DIET", f"Diet must be one of: {', '.join(DIETS)}.")
     return word

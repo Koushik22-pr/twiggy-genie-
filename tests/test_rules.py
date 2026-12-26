@@ -152,3 +152,18 @@ def test_a_new_user_can_send_requests_at_the_same_time(user):
     with ThreadPoolExecutor(8) as pool:
         jobs = [pool.submit(fn, uid) for fn in (commerce.browse, commerce.view_cart) * 8]
         assert all(job.result() is not None for job in jobs)
+
+
+def test_preview_reports_over_budget_even_when_the_budget_was_raised(tmp_path):
+    from app import auth, commerce
+    uid = auth.create_user(city="Bengaluru", diet="nonveg", allergens=[], budget=100)
+    commerce.add_to_cart(uid, "D0001", quantity=2)
+    preview = commerce.preview_order(uid, max_total=99999)
+    assert preview.over_budget and preview.budget == 99999 and preview.profile_budget == 100
+    assert "above their ₹100 budget" in preview.next_step
+
+
+def test_vegan_means_no_dairy():
+    from app.agent import nlu
+    parsed = nlu.parse("I'm vegan, get me dinner")
+    assert parsed.diet == "veg" and "dairy" in parsed.allergens

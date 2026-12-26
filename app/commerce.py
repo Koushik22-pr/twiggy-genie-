@@ -461,11 +461,16 @@ def preview_order(user_id: int, max_total: int | None = None, acknowledge_over_b
         big = total > config.LARGE_ORDER_THRESHOLD
         cid = _new_confirmation(s, user_id, cart.version, total, big)
         step = "Show this to the user. Call place_order only after they say yes."
+        limits = [b for b in (cons.max_total, user.budget) if b is not None]
+        over = bool(limits) and total > min(limits)
+        if over:  # also covers a budget raised for this order: the user must hear it before saying yes
+            step += f" Tell the user the total ₹{total} is ₹{total - min(limits)} above their ₹{min(limits)} budget."
         if big:
             step += f" The total is above ₹{config.LARGE_ORDER_THRESHOLD}, so you must ask twice."
         return PreviewOut(
             confirmation_id=cid, expires_in_seconds=config.CONFIRMATION_TTL_SECONDS, restaurant_name=r.name,
-            items=[_line_item(i, d) for i, d in lines], total=total,
+            items=[_line_item(i, d) for i, d in lines], total=total, budget=cons.max_total,
+            profile_budget=user.budget, over_budget=over,
             eta_minutes=eta_minutes(user, r, max(d.prep_minutes for _, d in lines)),
             address=user.address, needs_second_confirmation=big, next_step=step)
 
